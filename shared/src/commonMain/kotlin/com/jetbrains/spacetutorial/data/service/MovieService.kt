@@ -12,11 +12,9 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 
 interface MovieService {
-    suspend fun getFavoriteMovies(page: Int) : PagingResponse<MovieEntity>
+    suspend fun getTrendingMovies(page: Int) : PagingResponse<MovieEntity>
     suspend fun searchMovies(searchTerm: String) : PagingResponse<MovieEntity>
     suspend fun getMovieDetail(movieId: Long) : MovieDetailEntity?
-
-//    suspend fun getMovies() : PagingResponse<MovieEntity>
 
 }
 
@@ -26,17 +24,9 @@ class MovieServiceImpl(
 
     val client : HttpClient = tmdbClient.httpClient
 
-    suspend fun getAllMovies(): PagingResponse<MovieEntity> {
+    override suspend fun getTrendingMovies(page: Int): PagingResponse<MovieEntity> {
         return client.get(MOVIES_TRENDING).body()
     }
-
-    override suspend fun getFavoriteMovies(page: Int): PagingResponse<MovieEntity> {
-        return getAllMovies()
-    }
-
-//    override suspend fun getMovies(): PagingResponse<MovieEntity> {
-//        return client.get(MOVIES_TRENDING){}.body()
-//    }
 
     override suspend fun searchMovies(searchTerm: String): PagingResponse<MovieEntity> {
         return client.get (MOVIES_SEARCH.replaceParam(searchTerm) ).body()

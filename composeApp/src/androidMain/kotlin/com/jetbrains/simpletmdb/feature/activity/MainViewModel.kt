@@ -62,7 +62,7 @@ class MainViewModel(
             )
             PageState(false, ErrorDataState(it.message ?: "Unknown error")).updatePageState()
         }) {
-            val isForceLoad = forceLoad || checkShouldReload() || term.isNullOrBlank()
+            val isForceLoad = forceLoad || checkShouldReload() || !term.isBlank()
             val pageMovie = sdk.getFavoriteMovies(term, isForceLoad)
             updateListState {
                 MainModelState(

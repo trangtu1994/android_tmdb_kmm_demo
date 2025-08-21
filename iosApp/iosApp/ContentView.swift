@@ -22,7 +22,9 @@ struct ContentView: View {
         case .resultMovies(let movies):
             return AnyView(
                 List(movies) { movie in
-                    MovieRow(movie:movie)
+                    MovieRow(movie:movie).onTapGesture {
+                        viewModel.fetchMovie(byId: Int64(movie.id))
+                    }
                 }
             )
 
@@ -47,6 +49,16 @@ extension ContentView {
 
         init() {
             self.getMovies(reload:false)
+        }
+
+
+        func fetchMovie(byId: Int64) {
+            Task {
+                do {
+                    try await helper.getMovieById(id: Int64(byId))
+                } catch {
+                }
+            }
         }
 
         func getMovies(reload: Bool) {

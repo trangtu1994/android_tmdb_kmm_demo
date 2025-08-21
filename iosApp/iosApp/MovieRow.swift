@@ -25,7 +25,7 @@ extension MovieRow {
     }
     
     private var voteColor: Color {
-        var vote = movie.vote
+        let vote = movie.vote
         if (vote < 2) {
             return Color.gray
         } else if (vote <= 5) {

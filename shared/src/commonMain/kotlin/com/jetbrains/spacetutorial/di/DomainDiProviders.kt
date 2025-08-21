@@ -13,22 +13,6 @@ import com.jetbrains.spacetutorial.domain.CommonConfigurationRepository
 import com.jetbrains.spacetutorial.domain.MovieRepository
 import org.koin.dsl.module
 
-
-fun initDataServiceModule(factory: DatabaseDriverFactory) =
-    module {
-        single<MovieService> {
-            MovieServiceImpl(tmdbClient = get())
-        }
-
-        single<ConfigurationService> {
-            ConfigurationServiceImpl(tmdbClient = get())
-        }
-
-        single<MovieLocalService> {
-            MovieLocalService(factory)
-        }
-    }
-
 val repositoryModule = module {
 
     single<MovieRepository> {

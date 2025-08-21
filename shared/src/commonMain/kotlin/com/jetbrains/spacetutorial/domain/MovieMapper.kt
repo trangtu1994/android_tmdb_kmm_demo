@@ -1,6 +1,8 @@
 package com.jetbrains.spacetutorial.domain
 
 import com.example.simpletmdbapp2.kotinext.safe
+import com.example.simpletmdbapp2.model.MovieDetail
+import com.jetbrains.spacetutorial.entities.MovieDetailEntity
 import com.jetbrains.spacetutorial.model.Movie
 import com.jetbrains.spacetutorial.entities.MovieEntity
 import com.jetbrains.spacetutorial.kotinext.safe
@@ -25,6 +27,30 @@ class MovieMapperImp(
             year = it.releaseDate.safe(),
             vote = it.voteAverage.safe().toFloat()
         )
+    }
+
+    override fun fromEntityToDetailMovie(id: Long, entity: MovieDetailEntity): MovieDetail {
+        return entity.let {
+            MovieDetail(
+                id = id,
+                title = it.title,
+                originTitle = it.originTitle,
+                overview = it.overview,
+                backdropPath = it.backdropPath,
+                posterPath = it.posterPath,
+                budget = it.budget,
+                status = it.status,
+                revenue = it.revenue,
+                voteCount = it.voteCount,
+                voteAverage = it.voteAverage,
+                releaseDate = it.releaseDate,
+                originCountry = it.originCountry,
+                originLanguage = it.originLanguage,
+                popularity = it.popularity,
+                runtime = it.runtime,
+                tagline = it.tagline
+            )
+        }
     }
 
     private fun createImageUrl(url: String?,

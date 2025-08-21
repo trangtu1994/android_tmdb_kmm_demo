@@ -32,7 +32,9 @@ class KoinHelper : KoinComponent {
         return tmdbSdk.getAllMovies(force)
     }
 
-
+    suspend fun getMovieById(id: Long) {
+        tmdbSdk.getMovieById(id, false)
+    }
 }
 
 fun initKoin() {

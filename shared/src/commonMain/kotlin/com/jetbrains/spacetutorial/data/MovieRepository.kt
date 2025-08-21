@@ -13,6 +13,9 @@ import com.jetbrains.spacetutorial.entities.DetailCollectionEntity
 import com.jetbrains.spacetutorial.entities.MovieDetailEntity
 import com.jetbrains.spacetutorial.entities.MovieEntity
 import com.jetbrains.spacetutorial.entities.PagingResponse
+import com.jetbrains.spacetutorial.helper.Log
+import com.jetbrains.spacetutorial.kotinext.safe
+import kotlin.collections.orEmpty
 
 class MovieRepositoryImp (
     val service: MovieService,
@@ -20,11 +23,22 @@ class MovieRepositoryImp (
     val movieMapper: MovieEntityMapper,
 ): MovieRepository {
 
+    companion object {
+        const val LOG_I = "TheMovieDatabase_Info"
+
+        private fun i(message: String) {
+            Log.iLog(LOG_I, message)
+        }
+
+    }
     override suspend fun getFavoriteMovies(
         searchTerm: String,
         isNoFromCache: Boolean
     ): PagingModel<Movie> {
-        val entities = if (searchTerm.isNotBlank()) searchMovies(searchTerm) else getFavoriteMovies(isNoFromCache)
+        i("getFavoriteMovies search [$searchTerm] | forceReload [$isNoFromCache]")
+        val entities = if (searchTerm.isNotBlank()) searchMovies(searchTerm) else getCachedOrFetchTrendingMovies(isNoFromCache)
+        i("getFavoriteMovies: result [${entities.results.orEmpty().size}] movies")
+        i("getFavoriteMovies DONE ==================================")
         return PagingModel(
             entities.page.safe(),
             entities.total_results.safe(),
@@ -33,68 +47,59 @@ class MovieRepositoryImp (
     }
 
     override suspend fun getAllMovies(isNoFromCache: Boolean): List<Movie> {
-       return getFavoriteMovies(isNoFromCache).results.orEmpty().let {
-           movieMapper.fromEntitiesToMovies(it)
-       }
+       return getFavoriteMovies("", isNoFromCache).result
     }
 
     override suspend fun getMovie(id: Long, isNoFromCache: Boolean): MovieDetail? {
-        val latestCached = localService.takeIf { !isNoFromCache }?.getMovieDetailById(id) ?: loadCachedMovieDetailEntity(id)
+        val availableCached = localService.takeIf { !isNoFromCache }?.getMovieDetailById(id)
+        i("getMovieBy byId [$id] cacheService should take = ${!isNoFromCache} | cached [${availableCached?.id}-${availableCached?.title}]")
+        val latestCached = availableCached ?: loadCachedMovieDetailEntity(id)
         return latestCached?.let {
-            MovieDetail(
-                id = id,
-                title = it.title,
-                originTitle = it.originTitle,
-                overview = it.overview,
-                backdropPath = it.backdropPath,
-                posterPath = it.posterPath,
-                budget = it.budget,
-                status = it.status,
-                revenue = it.revenue,
-                voteCount = it.voteCount,
-                voteAverage = it.voteAverage,
-                releaseDate = it.releaseDate,
-                originCountry = it.originCountry,
-                originLanguage = it.originLanguage,
-                popularity = it.popularity,
-                runtime = it.runtime,
-                tagline = it.tagline
-            )
+            i("getMovieBy [$id] RESULT [${it.id}-${it.title}]")
+            i("getMovieBy DONE ==================================")
+            movieMapper.fromEntityToDetailMovie(id, it)
         }
     }
 
     private suspend fun loadCachedMovieDetailEntity(id: Long): MovieDetailEntity? {
+        i("getMovieBy fetch movie [$id] - API")
         return service.getMovieDetail(id)?.let {
+            i("getMovieBy RESULT ${it.id}-${it.title.safe(it.originTitle.safe())}")
             it.belongCollection = it.belongCollection ?: DetailCollectionEntity(-1, "Not", "/", "/")
             localService.cacheMovieDetail(it)
+            i("getMovieBy CACHE STORE movie [$id]}")
             localService.getMovieDetailById(id)
         }
     }
 
-    private suspend fun getFavoriteMovies(forceLoad: Boolean) : PagingResponse<MovieEntity> {
+    private suspend fun getCachedOrFetchTrendingMovies(forceLoad: Boolean) : PagingResponse<MovieEntity> {
         val cacheMovies = if (forceLoad) emptyList() else localService.getCachedMovies()
+        i("getCachedOrFetchTrendingMovies cachedSize [${cacheMovies.size}] | reload [$forceLoad]")
         return if (cacheMovies.isNotEmpty()) {
             PagingResponse(0, cacheMovies.size, -1, cacheMovies)
         } else {
             fetchAndCacheMovies()
-            getFavoriteMovies(false)
+            getCachedOrFetchTrendingMovies(false)
         }
     }
 
     private suspend fun fetchAndCacheMovies(): PagingResponse<MovieEntity> {
-        val pagingModel = service.getFavoriteMovies(0)
+        i("fetchAndCacheMovies getTrendingMovies - API")
+        val pagingModel = service.getTrendingMovies(0)
+        i("fetchAndCacheMovies SIZE [${pagingModel.results.orEmpty().size}] movies")
         if (pagingModel.results.orEmpty().isNotEmpty()) {
             cacheMovies(pagingModel.results!!)
         }
         return pagingModel
     }
 
-
     override suspend fun searchMovies(searchTerm: String): PagingResponse<MovieEntity> {
+        i("searchMovies term [$searchTerm] - API")
         return service.searchMovies(searchTerm)
     }
 
     override suspend fun cacheMovies(movieEntities: List<MovieEntity>) {
+        i("cacheMovies dbStore [${movieEntities.size}] movies")
         localService.cacheMovieEntities(movieEntities)
     }
 
