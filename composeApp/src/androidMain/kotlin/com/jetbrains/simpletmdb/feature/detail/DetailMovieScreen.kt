@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jetbrains.simpletmdb.base.ErrorDataState
 import com.jetbrains.simpletmdb.commonui.UrlImage
 import com.jetbrains.spacetutorial.kotinext.safe
 import org.koin.androidx.compose.koinViewModel
@@ -49,12 +50,17 @@ fun DetailMovieScreen(
         isRefreshing = pageState.value.loading,
         onRefresh = {viewModel.refreshMovieDetail()},
     ) {
-        when(stateItem.value.movieDetail) {
-            is ErrorDetailState -> {
-                MovieContentErrorContent(stateItem.value.movieDetail as ErrorDetailState)
-            }
-            is MovieDetailState -> {
-                MovieDetailContent(stateItem.value.movieDetail as MovieDetailState)
+        if (pageState.value.error is ErrorDataState) {
+            val error = pageState.value.error as ErrorDataState
+            MovieContentErrorContent(ErrorDetailState(error.message, error.description))
+        } else {
+            when(stateItem.value.movieDetail) {
+                is ErrorDetailState -> {
+                    MovieContentErrorContent(stateItem.value.movieDetail as ErrorDetailState)
+                }
+                is MovieDetailState -> {
+                    MovieDetailContent(stateItem.value.movieDetail as MovieDetailState)
+                }
             }
         }
     }
