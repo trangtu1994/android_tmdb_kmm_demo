@@ -98,7 +98,7 @@ class MovieRepositoryImp (
         return service.searchMovies(searchTerm)
     }
 
-    override suspend fun cacheMovies(movieEntities: List<MovieEntity>) {
+    private fun cacheMovies(movieEntities: List<MovieEntity>) {
         i("cacheMovies dbStore [${movieEntities.size}] movies")
         localService.cacheMovieEntities(movieEntities)
     }

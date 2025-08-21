@@ -1,8 +1,7 @@
 package com.jetbrains.spacetutorial.di
 
-import com.example.simpletmdbapp2.data.CommonConfigurationRepositoryImpl
+import com.jetbrains.spacetutorial.data.CommonConfigurationRepositoryImpl
 import com.example.simpletmdbapp2.data.SharedPreferenceRepository
-import com.jetbrains.spacetutorial.cache.DatabaseDriverFactory
 import com.jetbrains.spacetutorial.data.MovieRepositoryImp
 import com.jetbrains.spacetutorial.data.database.MovieLocalService
 import com.jetbrains.spacetutorial.data.service.ConfigurationService
@@ -24,7 +23,7 @@ val repositoryModule = module {
     }
 
     single<CommonConfigurationRepository> {
-        CommonConfigurationRepositoryImpl(service = get())
+        CommonConfigurationRepositoryImpl(service = get(), sharedPreferenceRepository = get())
     }
 
     single<SharedPreferenceRepository> {

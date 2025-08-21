@@ -5,9 +5,7 @@ import com.jetbrains.spacetutorial.model.Configuration
 
 interface CommonConfigurationRepository {
 
-    suspend fun loadConfiguration() : ConfigurationEntity
-
-    suspend fun loadAndSaveConfiguration()
+    suspend fun loadAndSaveConfiguration(reload: Boolean)
 
     fun getCachedConfiguration(): Configuration
 }

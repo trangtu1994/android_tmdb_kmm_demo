@@ -12,5 +12,4 @@ interface MovieRepository  {
     suspend fun getAllMovies(isNoFromCache: Boolean): List<Movie>
     suspend fun getMovie(id: Long, isNoFromCache: Boolean): MovieDetail?
     suspend fun searchMovies(searchTerm: String): PagingResponse<MovieEntity>
-    suspend fun cacheMovies(movieEntities: List<MovieEntity>)
 }

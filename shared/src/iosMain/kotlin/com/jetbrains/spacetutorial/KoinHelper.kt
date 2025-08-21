@@ -1,8 +1,9 @@
 package com.jetbrains.spacetutorial
 
-import com.example.simpletmdbapp2.data.CommonConfigurationRepositoryImpl
+import com.jetbrains.spacetutorial.data.CommonConfigurationRepositoryImpl
 import com.example.simpletmdbapp2.data.SharedPreferenceRepository
 import com.jetbrains.spacetutorial.cache.IOSDatabaseDriverFactory
+import com.jetbrains.spacetutorial.cache.IOSKeychangeManager
 import com.jetbrains.spacetutorial.data.MovieRepositoryImp
 import com.jetbrains.spacetutorial.data.database.MovieLocalService
 import com.jetbrains.spacetutorial.data.service.ConfigurationService
@@ -63,12 +64,12 @@ fun initKoin() {
                 )
             }
 
-            single<CommonConfigurationRepository> {
-                CommonConfigurationRepositoryImpl(service = get())
+            single<SharedPreferenceRepository> {
+                SharedPreferenceRepository(IOSKeychangeManager())
             }
 
-            single<SharedPreferenceRepository> {
-                SharedPreferenceRepository(get())
+            single<CommonConfigurationRepository> {
+                CommonConfigurationRepositoryImpl(service = get(), sharedPreferenceRepository = get())
             }
 
             single<TMDBSimpleSDK> {

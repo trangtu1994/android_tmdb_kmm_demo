@@ -14,12 +14,13 @@ class TMDBSimpleSDK (
 ) {
 
     @Throws(Exception::class)
-    fun initSdkConfiguration(scope: CoroutineScope,
+    fun initSdkConfiguration(reload: Boolean = false,
+                             scope: CoroutineScope,
                              completion: OnCompletionListener
     ) {
         scope.launch {
             try {
-                configurationRepository.loadAndSaveConfiguration()
+                configurationRepository.loadAndSaveConfiguration(reload)
                 completion.invoke(SuccessResult(true))
             } catch (e: Exception) {
                 completion.invoke(ErrorResult(e))
@@ -28,7 +29,7 @@ class TMDBSimpleSDK (
     }
 
     suspend fun initSdk() {
-        configurationRepository.loadAndSaveConfiguration()
+        configurationRepository.loadAndSaveConfiguration(true)
     }
 
     suspend fun getFavoriteMovies(searchTerm: String, isForceLoad: Boolean): PagingModel<Movie> {

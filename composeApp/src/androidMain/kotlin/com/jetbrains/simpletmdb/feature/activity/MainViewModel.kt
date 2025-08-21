@@ -16,8 +16,10 @@ import com.jetbrains.simpletmdb.helper.appNavRoutes
 import com.example.simpletmdbapp2.data.SharedPreferenceRepository
 import com.example.simpletmdbapp2.kotinext.safe
 import com.jetbrains.spacetutorial.kotinext.safe
+import com.jetbrains.spacetutorial.sdk.ErrorResult
 import com.jetbrains.spacetutorial.sdk.SuccessResult
 import com.jetbrains.spacetutorial.sdk.TMDBSimpleSDK
+import java.net.UnknownHostException
 import java.util.Date
 
 class MainViewModel(
@@ -34,7 +36,8 @@ class MainViewModel(
 
     private fun fetchCommonConfigurations() {
         launch {
-            sdk.initSdkConfiguration(viewModelScope) { result ->
+            val shouldReload = checkShouldReload()
+            sdk.initSdkConfiguration(shouldReload, viewModelScope) { result ->
                 when (result) {
                     is SuccessResult<*> -> {
                         initLaunch()

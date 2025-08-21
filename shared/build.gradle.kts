@@ -37,7 +37,7 @@ kotlin {
             implementation(libs.ktor.client.logging)
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
-            implementation("co.touchlab:kermit:2.0.2") // Use the latest stable version
+            implementation(libs.logging.kermit)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.android)

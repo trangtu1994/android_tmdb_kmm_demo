@@ -1,31 +1,53 @@
-package com.example.simpletmdbapp2.data
+package com.jetbrains.spacetutorial.data
 
-import com.jetbrains.spacetutorial.domain.CommonConfigurationRepository
+import com.example.simpletmdbapp2.data.SharedPreferenceRepository
 import com.jetbrains.spacetutorial.data.service.ConfigurationService
-
-import com.jetbrains.spacetutorial.kotinext.safe
+import com.jetbrains.spacetutorial.domain.CommonConfigurationRepository
 import com.jetbrains.spacetutorial.entities.ConfigurationEntity
-import com.jetbrains.spacetutorial.exception.ErrorDuringMappingEntityException
+import com.jetbrains.spacetutorial.kotinext.safe
 import com.jetbrains.spacetutorial.model.Configuration
 import com.jetbrains.spacetutorial.model.ImageSize
 import com.jetbrains.spacetutorial.model.PickingSize
+import kotlinx.serialization.json.Json
 
 class CommonConfigurationRepositoryImpl(
-    val service: ConfigurationService
+    val service: ConfigurationService,
+    val sharedPreferenceRepository: SharedPreferenceRepository,
 ): CommonConfigurationRepository {
 
+    companion object {
+        const val KEY_CACHE_CONFIG = "key_config"
+    }
     private var cachedConfiguration: Configuration? = null
 
-    override suspend fun loadConfiguration(): ConfigurationEntity {
-        return service.getConfiguration()
-    }
 
-    override suspend fun loadAndSaveConfiguration() {
+    override suspend fun loadAndSaveConfiguration(reload: Boolean) {
         try {
-            val config = loadConfiguration()
+            val cached = if (!reload) retrieveConfigFromCache() else null
+            val config = cached ?: service.getConfiguration().apply {
+                cacheConfig(this)
+            }
             cachedConfiguration = createConfiguration(config)
         } catch (e: Exception) {
-            throw ErrorDuringMappingEntityException("Error while create configuration")
+            throw e
+        }
+    }
+    private fun cacheConfig(configuration: ConfigurationEntity) {
+        try {
+            val data = Json.encodeToString(ConfigurationEntity.serializer(), configuration)
+            sharedPreferenceRepository.saveString(KEY_CACHE_CONFIG, data)
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+
+    private fun retrieveConfigFromCache(): ConfigurationEntity? {
+        try {
+            val stringData = sharedPreferenceRepository.getString(KEY_CACHE_CONFIG).safe()
+            val config = Json.decodeFromString<ConfigurationEntity>(stringData)
+            return config
+        } catch (e: Exception) {
+            return null
         }
     }
 
